@@ -96,11 +96,22 @@ Endpoints from `https://api.census.gov/data/timeseries/eits/`:
 
 The Census API uses `NE` for Northeast in some endpoints, `NO` in others. The shared mapping in `src/types/census/regions.ts` handles both.
 
-## AWS Infrastructure
+## AWS Infrastructure (taken down 2026-12-29)
 
-- **URL:** https://dashhouse.dev-jeb.com
+Dashhouse is no longer hosted. It ran at dashhouse.dev-jeb.com until 2026-12-29, when both Pulumi
+stacks (`dashhouse-infrastructure`, `dashhouse-parameter-store`) were destroyed and removed, and
+the three deploy workflows were deleted from `.github/workflows/` so a push can't bring it back
+(they are in git history, last present in dd4c8b7). The app still runs locally with `npm run dev`.
+
+What the code here describes:
+
 - **Architecture:** S3 + CloudFront (static site) + Lambda Function URL (FRED API proxy)
 - **IaC:** Pulumi (Python), follows same patterns as the finances repo
-- `parameter_store/` — SSM SecureString params (FRED API key)
+- `parameter_store/` — SSM SecureString params (FRED API key), one per key of each
+  `params/<name>/<environment>.json`. The prod file was removed with the stack.
 - `lambda/` — Python Lambda that proxies FRED calls (keeps API key server-side)
 - `infrastructure/pulumi/` — S3, CloudFront, ECR, Lambda, Route53, ACM
+
+To host it again: get a new FRED key into SSM at `/dashhouse_config/prod/fred_api_key` (not
+through a file committed here), run `pulumi stack init prod` in `parameter_store/` and
+`infrastructure/pulumi/`, restore the workflows from history, and push.
